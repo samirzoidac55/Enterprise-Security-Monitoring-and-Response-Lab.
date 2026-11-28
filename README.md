@@ -1,98 +1,109 @@
-# SOC-LAB
-A complete SOC lab with Wazuh, ELK, Zeek, pfSense, Snort, TheHive, Cortex, MISP, and Shuffle.
+﻿# SOC Lab | Security Monitoring & Incident Response
+
+An open-source Security Operations Center lab designed to explore the full incident lifecycle: collecting endpoint and network telemetry, detecting suspicious activity, enriching alerts, and coordinating investigation and response.
+
+The architecture brings together Wazuh, the Elastic Stack, pfSense, Snort, Zeek, Shuffle, TheHive, Cortex, and MISP in a single learning environment.
+
+## Project Scope
+
+This repository documents the lab architecture and the role of each component. It currently contains the architecture diagram and this project overview. Deployment scripts, configuration exports, detection rules, and test results are not yet included.
 
 ## Architecture
 
-### SOC Architecture Diagram
+![SOC lab architecture showing endpoint agents, network monitoring, SIEM, automation, and incident response platforms](Architecture.png)
 
-![SOC Architecture](Architecture.png)
+The design combines two sources of visibility: endpoint events collected through Wazuh agents and network activity observed through the firewall and network sensors. Centralized analysis supports alert triage, while automation and threat intelligence services support investigation.
 
+## Technology Stack
 
-## Project Report
+| Layer | Components | Role in the lab |
+| --- | --- | --- |
+| Endpoint telemetry | Wazuh agents | Collect security events from Windows and Linux systems. |
+| Central monitoring | Wazuh server, indexer, and dashboard | Analyze endpoint events and provide centralized alert visibility. |
+| Log analytics | Elasticsearch, Logstash, Kibana | Support log ingestion, search, and visualization. |
+| Network perimeter | pfSense | Route and filter traffic between lab segments. |
+| Intrusion detection | Snort | Inspect network traffic and generate intrusion alerts. |
+| Network analysis | Zeek and custom detection scripts | Produce network telemetry and identify suspicious behavior. |
+| Workflow automation | Shuffle | Orchestrate alert enrichment, notifications, and case creation. |
+| Case management | TheHive | Organize investigations, observables, and response tasks. |
+| Observable analysis | Cortex | Run analyzers to support investigation and enrichment. |
+| Threat intelligence | MISP | Organize and share indicators of compromise and threat context. |
+| External enrichment | VirusTotal API | Add reputation context for supported observables. |
+| Notifications | Gmail API | Deliver workflow-generated alert notifications. |
+| Attack simulation | Kali Linux | Generate controlled activity for detection exercises. |
 
-You can read the full SOC lab documentation here:
+## Lab Systems
 
----> [SOC_Lab_Report.pdf](Rapport.pdf)
+The endpoint environment covers a mix of operating systems and roles:
 
+- **Windows Server 2016:** domain controller with a Wazuh agent.
+- **Windows client:** workstation telemetry and investigation exercises.
+- **Ubuntu:** Linux endpoint monitoring.
+- **Parrot OS:** additional Linux workstation coverage.
+- **Kali Linux:** dedicated attack simulation system.
 
-#  Advanced Security Operation Center (SOC) Lab
+## Detection and Response Workflow
 
-This lab is a fully functional, open-source-based Security Operation Center (SOC) environment designed for learning, simulation, and hands-on practice in threat detection, investigation, and response.
+The architecture describes the following investigation path. Exact routing and automation depend on the configuration of each integration.
 
-## 📌 Overview
+1. **Collect telemetry.** Endpoint agents, pfSense, Snort, and Zeek provide host and network activity.
+2. **Analyze events.** Wazuh and the log analytics stack support detection, search, and review.
+3. **Trigger a workflow.** Selected alerts enter Shuffle for automated processing.
+4. **Enrich observables.** VirusTotal and the threat intelligence components provide additional context where configured.
+5. **Coordinate investigation.** TheHive organizes cases, with Cortex supporting observable analysis and MISP providing threat intelligence context.
+6. **Notify the analyst.** Gmail notifications surface alerts and workflow outcomes for review.
 
-The project integrates a wide range of tools and platforms to simulate realistic blue team and red team operations. It includes endpoint agents, SIEM components, SOAR, firewall, IDS, threat intel platforms, and attack emulation.
+## Integration Map
 
----
+| Connection | Intended purpose |
+| --- | --- |
+| Wazuh and Elastic Stack | Centralized log analysis and visualization. |
+| pfSense and Snort | Firewall visibility and intrusion detection. |
+| Zeek and Wazuh | Bring network detections into centralized monitoring through custom scripts. |
+| Wazuh and Shuffle | Start automated workflows from security alerts. |
+| Shuffle and VirusTotal | Enrich supported observables with reputation data. |
+| Shuffle and Gmail | Send alert notifications. |
+| Shuffle and TheHive | Turn selected alerts into investigation cases. |
+| TheHive, Cortex, and MISP | Support observable analysis and threat intelligence exchange. |
 
-##  Architecture Components
+## Learning Objectives
 
-### 🔸 Endpoints (Wazuh Agents)
-- **Windows Server 2016** – Domain Controller
-- **Windows Client**
-- **Ubuntu Client**
-- **Parrot OS Client** – Linux workstation for diversity
+- Correlate endpoint and network evidence during alert triage.
+- Investigate authentication anomalies and suspicious host activity.
+- Evaluate network detections against controlled attack simulations.
+- Reduce repetitive analyst work through enrichment and notification workflows.
+- Practice documenting cases, evidence, and response decisions.
+- Identify detection gaps and use findings to improve monitoring coverage.
 
-### 🔸 Monitoring & Analysis
-- **Wazuh** – Agent management and log analysis
-- **ELK Stack (ElasticSearch, Logstash, Kibana)** – Visual dashboard and storage
+## Suggested Validation Exercises
 
-### 🔸 Network Security
-- **pfSense Firewall**
-- **Snort IDS** integrated within pfSense
-- **Zeek** – Network traffic analysis
-- **Custom Zeek detection scripts** – Alert generation based on suspicious patterns
+| Exercise | Evidence to review |
+| --- | --- |
+| Failed authentication attempts against a lab account | Endpoint authentication events and related alerts. |
+| Controlled network discovery | Snort alerts, Zeek records, and firewall logs. |
+| Observable enrichment | Workflow execution details and returned reputation context. |
+| Alert-to-case automation | Source alert, created case, observables, and notification outcome. |
 
-### 🔸 Threat Simulation
-- **Kali Linux** – Attacker machine for red team scenarios (penetration testing, malware, brute-force, etc.)
+These exercises are validation ideas; this repository does not currently include execution evidence or measured detection results. Run simulations only against systems you own or are explicitly authorized to test, within an isolated lab network.
 
-### 🔸 SOAR & Threat Intelligence
-- **Shuffle SOAR** – Automation of security workflows
-  - Integrated with:
-    - **Gmail API** – Alert notifications
-    - **VirusTotal API** – File/URL intelligence enrichment
-- **TheHive** – Incident response platform
-- **Cortex** – Analyzer engine connected to TheHive
-- **MISP** – Threat intelligence sharing (feeds and IOCs)
+## Repository Contents
 
----
+```text
+SOC-Lab/
+|-- Architecture.png    # SOC architecture diagram
+`-- README.md           # Project overview and component documentation
+```
 
-## 🔧 Integrations
+## Roadmap
 
-- **Wazuh Server ⇄ ELK Stack**
-- **pfSense ⇄ Snort IDS**
-- **Shuffle ⇄ TheHive ⇄ Cortex ⇄ MISP**
-- **Zeek ⇄ Wazuh via custom scripts**
-- **Shuffle ⇄ Gmail + VirusTotal APIs**
-
----
-
-## Goals & Use Cases
-
-- Simulate real-world SOC environments
-- Practice blue team monitoring and incident response
-- Automate threat detection and alerting
-- Enrich incidents with threat intel sources
-- Test offensive security techniques in a safe environment
-
----
-
----
-
-##  Future Improvements
-
-- Add MITRE ATT&CK correlation
-- Integrate YARA or Suricata
-- Automate IOC ingestion from MISP to Wazuh
-
----
-
-
-
----
+- Publish deployment instructions and component version details.
+- Add sanitized configuration examples and integration workflows.
+- Include custom Zeek scripts and sample detection rules.
+- Map validated detection scenarios to MITRE ATT&CK techniques.
+- Explore YARA-based analysis and Suricata integration.
+- Automate indicator ingestion from MISP into detection workflows.
+- Document repeatable validation scenarios and investigation outcomes.
 
 ## Author
 
-Built by BOUSSETA HATIM 
-
-
+**BOUSSETA HATIM**
