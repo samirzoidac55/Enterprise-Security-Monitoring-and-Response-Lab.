@@ -6,7 +6,7 @@ The architecture brings together Wazuh, the Elastic Stack, pfSense, Snort, Zeek,
 
 ## Project Scope
 
-This repository documents the lab architecture and the role of each component. It contains the architecture diagram, this project overview, and a PowerShell renderer for an editable schematic of the same topology. Deployment scripts, configuration exports, detection rules, and test results are not yet included.
+This repository documents the lab architecture and the role of each component. It contains the architecture diagram, this project overview, and a PowerShell renderer for an editable schematic of the same topology. Agent installation helpers and a connectivity checker are included. Full-stack deployment automation, configuration exports, detection rules, and live validation results are not yet included.
 
 ## Architecture
 
@@ -50,13 +50,13 @@ The second Windows workstation replaces the former Parrot OS endpoint. The desig
 
 ### Network and Telemetry Paths
 
-- **Internet ? gateway ? pfSense:** the firewall connects the lab to the upstream network, with Snort providing integrated intrusion detection.
-- **Lab network and Kali Linux ? pfSense:** solid links describe network connectivity; they do not imply unrestricted access between systems.
-- **Observed lab traffic ? Zeek:** Zeek analyzes network activity and produces custom detections. The traffic capture or mirroring mechanism must be configured during deployment.
-- **Endpoint agents, firewall logs, IDS alerts, and Zeek detections ? Wazuh Server:** these are telemetry paths, separate from the network connections.
-- **Wazuh Server ? Elastic Stack:** the design includes a log integration alongside the Wazuh indexer and dashboard. Its ingestion pipeline must be configured separately.
-- **Wazuh ? Shuffle ? TheHive ? Cortex ? MISP:** alerts initiate workflows, cases organize investigations, analyzers examine observables, and intelligence lookups add context.
-- **Shuffle ? VirusTotal and Gmail:** external integrations provide file/URL enrichment and alert notifications.
+- **Internet -> gateway -> pfSense:** the firewall connects the lab to the upstream network, with Snort providing integrated intrusion detection.
+- **Lab network and Kali Linux -> pfSense:** solid links describe network connectivity; they do not imply unrestricted access between systems.
+- **Observed lab traffic -> Zeek:** Zeek analyzes network activity and produces custom detections. The traffic capture or mirroring mechanism must be configured during deployment.
+- **Endpoint agents, firewall logs, IDS alerts, and Zeek detections -> Wazuh Server:** these are telemetry paths, separate from the network connections.
+- **Wazuh Server -> Elastic Stack:** the design includes a log integration alongside the Wazuh indexer and dashboard. Its ingestion pipeline must be configured separately.
+- **Wazuh -> Shuffle -> TheHive -> Cortex -> MISP:** alerts initiate workflows, cases organize investigations, analyzers examine observables, and intelligence lookups add context.
+- **Shuffle -> VirusTotal and Gmail:** external integrations provide file/URL enrichment and alert notifications.
 
 ## Detection and Response Workflow
 
@@ -110,6 +110,7 @@ These exercises are validation ideas; this repository does not currently include
 SOC-Lab/
 |-- Architecture.png    # SOC architecture diagram
 |-- README.md           # Project overview and component documentation
+|-- scripts/            # Windows/Ubuntu agent installers and TCP checker
 `-- tools/
     `-- render-architecture.ps1  # Editable schematic renderer
 ```
@@ -124,6 +125,41 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\render-architecture.
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\render-architecture.ps1 -OutputPath .\Architecture.png
 ```
 
+## Agent Scripts
+
+These helpers target the four monitored endpoints, not Kali Linux. They are intended for Wazuh 4.x; choose an agent version no newer than your manager. They do not deploy the manager, create Active Directory, join workstations to the domain, or configure firewall rules.
+
+### Windows Server 2022 and Windows 11
+
+Download a Wazuh 4.x MSI from the [official Windows installation guide](https://documentation.wazuh.com/current/installation-guide/wazuh-agent/wazuh-agent-package-windows.html). Run the helper as Administrator; it checks the publisher signature and refuses to replace an existing agent. Use unique names such as `dc01`, `win11-01`, and `win11-02`.
+
+```powershell
+.\scripts\install-wazuh-agent.ps1 -Manager wazuh.example.test -AgentName dc01 -PackagePath C:\Packages\wazuh-agent.msi -WhatIf
+# Remove -WhatIf after reviewing the installation target.
+```
+
+### Ubuntu Server
+
+Configure the signed official Wazuh APT repository using the [Linux installation guide](https://documentation.wazuh.com/current/installation-guide/wazuh-agent/wazuh-agent-package-linux.html) first. Choose an exact compatible package version from `apt-cache madison wazuh-agent`, then run:
+
+```bash
+sudo bash scripts/install-wazuh-agent-ubuntu.sh wazuh.example.test ubuntu01 <EXACT_4.x_PACKAGE_VERSION>
+```
+
+Replace the hostname and version placeholders before running. Both installers use standard agent enrollment; a manager requiring enrollment passwords or certificate options needs additional configuration following the official guide. No credentials are embedded in these scripts.
+
+### Connectivity Check
+
+With Python 3 installed, run from an endpoint:
+
+```bash
+python scripts/check-wazuh-connectivity.py wazuh.example.test
+```
+
+The checker tests TCP ports 1514 (agent events) and 1515 (enrollment), with a nonzero exit code when a connection fails. Override ports with `--ports` when your deployment differs. Enrollment may intentionally be closed after provisioning. Successful TCP checks do not establish that an agent is registered or sending events; verify its status and recent events in the dashboard.
+
+Scripts are provided for deployment on your lab machines. They have not been executed against a live SOC environment in this repository.
+
 ## Roadmap
 
 - Publish deployment instructions and component version details.
@@ -136,4 +172,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\render-architecture.
 
 ## Author
 
-**AIT-SAID Samir**
+**Samir AITSAID**

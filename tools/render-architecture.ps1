@@ -1,4 +1,5 @@
-﻿param([string]$OutputPath = (Join-Path $PSScriptRoot "..\Architecture-rendered.png"))
+﻿# Author: Samir AITSAID
+param([string]$OutputPath = (Join-Path $PSScriptRoot "..\Architecture-rendered.png"))
 
 Add-Type -AssemblyName System.Drawing
 $bmp = New-Object System.Drawing.Bitmap 1600,1100
