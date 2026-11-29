@@ -127,7 +127,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\render-architecture.
 
 ## Screenshots
 
-See the [reviewed screenshot gallery](docs/SCREENSHOTS.md) for captures from the earlier lab report and the evidence to collect for the redesigned environment. Historical screenshots do not validate the current topology.
+The following screenshots come from the earlier lab report. They show the previous environment, rather than validation of the redesigned four-agent topology. See the [screenshot notes](docs/SCREENSHOTS.md) for context and planned captures.
+
+### Wazuh Alert Indices in Elastic
+
+![Elastic Index Management showing populated Wazuh alert indices](docs/screenshots/elastic-wazuh-indices.png)
+
+Wazuh alert indices with green health and stored documents in the earlier environment.
+
+### Snort Network Alerts
+
+![pfSense Snort interface showing ICMP-related WAN alerts](docs/screenshots/snort-alerts.png)
+
+Two ICMP-related WAN alerts. The capture also shows a default-password warning; it is retained as historical evidence, not a recommended configuration.
+
+### Windows Agent Service
+
+![Windows PowerShell showing the Wazuh agent service starting](docs/screenshots/windows-agent-service.png)
+
+Service startup on the earlier `Win10` endpoint. Enrollment and event delivery require separate verification.
 
 ## Agent Scripts
 
