@@ -115,7 +115,7 @@ SOC-Lab/
     `-- render-architecture.ps1  # Editable schematic renderer
 ```
 
-An editable schematic renderer is available in [`tools/render-architecture.ps1`](tools/render-architecture.ps1). It follows the topology in the supplied design using simple device symbols and text labels; it does not reproduce the vendor artwork pixel for pixel. It requires Windows PowerShell and System.Drawing.
+An editable schematic renderer is available in [`tools/render-architecture.ps1`](tools/render-architecture.ps1). It renders the lab topology using simple device symbols and text labels. It requires Windows PowerShell and System.Drawing.
 
 ```powershell
 # Save a separate render without replacing the supplied architecture image.
